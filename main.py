@@ -1,8 +1,14 @@
+import sys
+from turtle import update
+
 import pygame
 
+from asteroid import Asteroid
+from asteroidfield import AsteroidField
 from constants import SCREEN_HEIGHT, SCREEN_WIDTH
-from logger import log_state
+from logger import log_event, log_state
 from player import Player
+from shot import Shot
 
 
 def main():
@@ -18,7 +24,13 @@ def main():
 
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
+    asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
     Player.containers = (updatable, drawable)
+    Asteroid.containers = (asteroids, updatable, drawable)
+    AsteroidField.containers = updatable
+    Shot.containers = (shots, updatable, drawable)
+    asteroidfield = AsteroidField()
     new_player = Player(SCREEN_WIDTH / 2, SCREEN_HEIGHT / 2)
 
     while True:
@@ -31,11 +43,15 @@ def main():
         screen.fill("black")
         for sprite in drawable:
             sprite.draw(screen)
-        #new_player.draw(screen)
+        # new_player.draw(screen)
         pygame.display.flip()
         dt = clock.tick(60) / 1000
         updatable.update(dt)
-
+        for asteroid in asteroids:
+            if asteroid.collides_with(new_player):
+                log_event("player_hit")
+                print("Game over")
+                sys.exit()
 
 
 if __name__ == "__main__":
